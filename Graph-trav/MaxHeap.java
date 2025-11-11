@@ -36,14 +36,58 @@ public final class MaxHeap<T extends Comparable<? super T>>
       integrityOK = true;
    } // end constructor
 
+   
+
    public void add(T newEntry)
    {
-   // See Segment 27.8.
+      checkIntegrity();
+      int newIndex = lastIndex + 1;
+      if (newIndex >= heap.length)
+         ensureCapacity();
+      heap[newIndex] = newEntry;
+      lastIndex = newIndex;
+      // percolate up
+      int parentIndex = newIndex / 2;
+      int currentIndex = newIndex;
+      while (parentIndex > 0 && heap[currentIndex].compareTo(heap[parentIndex]) > 0)
+      {
+         T temp = heap[parentIndex];
+         heap[parentIndex] = heap[currentIndex];
+         heap[currentIndex] = temp;
+         currentIndex = parentIndex;
+         parentIndex = currentIndex / 2;
+      }
    } // end add
 
    public T removeMax()
    {
-   // See Segment 27.12. 
+      checkIntegrity();
+      T root = null;
+      if (lastIndex >= 1)
+      {
+         root = heap[1];
+         heap[1] = heap[lastIndex];
+         heap[lastIndex] = null;
+         lastIndex--;
+         // percolate down
+         int index = 1;
+         while (index * 2 <= lastIndex)
+         {
+            int largerChildIndex = index * 2;
+            if (largerChildIndex + 1 <= lastIndex && heap[largerChildIndex + 1].compareTo(heap[largerChildIndex]) > 0)
+               largerChildIndex++;
+            if (heap[index].compareTo(heap[largerChildIndex]) < 0)
+            {
+               T temp = heap[index];
+               heap[index] = heap[largerChildIndex];
+               heap[largerChildIndex] = temp;
+               index = largerChildIndex;
+            }
+            else
+               break;
+         }
+      }
+      return root;
    } // end removeMax
 
    public T getMax()
@@ -76,6 +120,28 @@ public final class MaxHeap<T extends Comparable<? super T>>
       lastIndex = 0;
    } // end clear
    
+   // Ensure the internal array has capacity for at least one more element
+   private void ensureCapacity()
+   {
+      int newCapacity = heap.length * 2;
+      if (newCapacity > MAX_CAPACITY)
+         throw new IllegalStateException("Attempt to create a heap whose capacity exceeds allowed maximum");
+      heap = Arrays.copyOf(heap, newCapacity);
+   }
+
+   // Checks that the requested capacity is within allowed bounds
+   private void checkCapacity(int capacity)
+   {
+      if (capacity > MAX_CAPACITY)
+         throw new IllegalStateException("Attempt to create a heap whose capacity exceeds allowed maximum");
+   }
+
+   // Basic integrity check used in textbook implementations
+   private void checkIntegrity()
+   {
+      if (!integrityOK)
+         throw new SecurityException("MaxHeap object is corrupt");
+   }
 // Private methods
 // . . .
 } // end MaxHeap

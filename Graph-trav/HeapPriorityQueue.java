@@ -20,6 +20,29 @@ public final class HeapPriorityQueue<T extends Comparable<? super T>>
 		pq.add(newEntry);
 	} // end add
 
-/* < Implementations of remove, peek, isEmpty, getSize, and clear are here. >
-   . . . */
+
+	public T remove()
+	{
+		return pq.removeMax();
+	}
+
+	public T peek()
+	{
+		return pq.getMax();
+	}
+
+	public boolean isEmpty()
+	{
+		return pq.isEmpty();
+	}
+
+	public int getSize()
+	{
+		return pq.getSize();
+	}
+
+	public void clear()
+	{
+		pq.clear();
+	}
 } // end HeapPriorityQueue
